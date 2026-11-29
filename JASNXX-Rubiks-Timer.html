@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#09090d"><title>JASNXX Rubik's Timer</title>
+<style>
+:root{--bg:#09090d;--panel:#15151e;--panel2:#20202b;--text:#f7f7fa;--muted:#a4a4b4;--red:#ff3151;--green:#42df9a;--line:#30303c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#40101d,transparent 45%),var(--bg);color:var(--text);font:15px system-ui,sans-serif;min-height:100vh}
+header{max-width:950px;margin:auto;padding:22px 16px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:950;letter-spacing:2px;color:var(--red)}.sub{font-size:12px;color:var(--muted)}
+button,select,input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+main{max-width:950px;margin:auto;padding:8px 16px 30px}.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.controls select{flex:1;min-width:150px}
+.scramblebox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;text-align:center}.small{font-size:11px;color:var(--muted);letter-spacing:1.5px;font-weight:800}.scramble{font:700 clamp(17px,4vw,24px)/1.6 ui-monospace,monospace;margin-top:6px;overflow-wrap:anywhere}
+.timerbox{background:linear-gradient(145deg,#171720,#101016);border:1px solid var(--line);border-radius:22px;min-height:250px;display:flex;align-items:center;justify-content:center;flex-direction:column;user-select:none;touch-action:manipulation;cursor:pointer;outline:none}
+#time{font:800 clamp(58px,15vw,105px)/1 ui-monospace,monospace;letter-spacing:-4px;font-variant-numeric:tabular-nums}
+#hint{color:var(--muted);margin-top:16px;font-size:13px;text-align:center}
+.timerbox.ready #time{color:var(--green)}.timerbox.running #time{color:var(--text)}.timerbox.finished #time{color:var(--red)}
+.actions{display:flex;gap:8px;justify-content:center;margin:12px 0}.actions button{min-width:110px}.primary{background:var(--red);border-color:var(--red);font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px;text-align:center}.stat strong{display:block;font-size:19px;font-variant-numeric:tabular-nums}.stat span{font-size:11px;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.panel h2{font-size:16px;margin:0}.sessionlist{display:flex;flex-direction:column;gap:7px;margin-top:10px}.solve{display:grid;grid-template-columns:38px 1fr auto auto;align-items:center;gap:8px;background:var(--panel2);border-radius:10px;padding:9px 10px;font-variant-numeric:tabular-nums}.solve .num{color:var(--muted);font-size:12px}.solve button{padding:5px 8px}.muted{color:var(--muted);font-size:12px}.empty{text-align:center;color:var(--muted);padding:18px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+.light{--bg:#f2f2f6;--panel:#fff;--panel2:#eeeeF4;--text:#171720;--muted:#646477;--line:#d8d8e2;background:var(--bg);color:var(--text)}.light .timerbox{background:#fff}
+@media(max-width:540px){.stats{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start}.solve{grid-template-columns:28px 1fr auto}.solve .scr{display:none}.timerbox{min-height:230px}}
+</style></head><body>
+<header><div><div class="brand">JASNXX • CUBE TIMER</div><div class="sub">SPEEDCUBING PRACTICE TIMER</div></div><button id="theme">☀ / Dark</button></header>
+<main>
+<div class="controls"><select id="event"><option>3x3x3</option><option>2x2x2</option><option>4x4x4</option><option>5x5x5</option><option>One-Handed</option><option>Practice</option></select><button id="newScramble">↻ New scramble</button></div>
+<div class="scramblebox"><div class="small">SCRAMBLE</div><div class="scramble" id="scramble">Loading scramble…</div></div>
+<div class="timerbox" id="timer" role="button" tabindex="0" aria-label="Timer area"><div id="time">0.00</div><div id="hint">Tap or press SPACE to start</div></div>
+<div class="actions"><button id="reset">Reset</button><button id="manual" class="primary">Add manual time</button></div>
+<div class="stats">
+<div class="stat"><strong id="count">0</strong><span>Solves</span></div><div class="stat"><strong id="best">—</strong><span>Best</span></div><div class="stat"><strong id="ao5">—</strong><span>Ao5</span></div><div class="stat"><strong id="ao12">—</strong><span>Ao12</span></div>
+</div>
+<section class="panel"><div class="panelhead"><h2>Session solves</h2><button id="clear">Clear session</button></div><div class="muted">Times save automatically on this device.</div><div class="sessionlist" id="solves"><div class="empty">No solves yet. Start your first solve!</div></div></section>
+</main><footer>Hold the timer area or SPACE to ready. Release to start; tap or press SPACE again to stop. Inspection is not enabled.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let state='idle',startAt=0,elapsed=0,raf=0,readyTimer=null,spaceDown=false;
+let solves=JSON.parse(localStorage.getItem('jasnxx-solves-v1')||'[]');
+let scramble='';
+const moves=["R","L","U","D","F","B"];
+function makeScramble(){let last=-1,prev=-1,a=[];let len=$('event').value==='2x2x2'?11:$('event').value==='3x3x3'||$('event').value==='One-Handed'?20:$('event').value==='Practice'?20:40;for(let i=0;i<len;i++){let f;do{f=Math.floor(Math.random()*6)}while(f===last||f===prev);prev=last;last=f;a.push(moves[f]+["","'","2"][Math.floor(Math.random()*3)])}scramble=a.join(' ');$('scramble').textContent=scramble}
+function fmt(ms){return (ms/1000).toFixed(2)}
+function tick(){elapsed=performance.now()-startAt;$('time').textContent=fmt(elapsed);raf=requestAnimationFrame(tick)}
+function setHint(t){$('hint').textContent=t}
+function ready(){if(state!=='idle')return;state='ready';$('timer').className='timerbox ready';$('time').textContent='0.00';setHint('Release to start');}
+function start(){if(state!=='ready'&&state!=='idle')return;state='running';startAt=performance.now();$('timer').className='timerbox running';setHint('Tap or press SPACE to stop');cancelAnimationFrame(raf);tick()}
+function stop(){if(state!=='running')return;cancelAnimationFrame(raf);elapsed=performance.now()-startAt;state='idle';solves.unshift({ms:Math.round(elapsed),scramble,event:$('event').value,at:Date.now()});save();$('timer').className='timerbox finished';$('time').textContent=fmt(elapsed);setHint('Solve saved • Tap or press SPACE for next solve');makeScramble();render()}
+function save(){localStorage.setItem('jasnxx-solves-v1',JSON.stringify(solves))}
+function pressStart(){if(state==='idle')readyTimer=setTimeout(ready,350)}
+function releaseStart(){clearTimeout(readyTimer);if(state==='ready')start()}
+function tap(){if(state==='running')stop();else if(state==='idle')startFromTap();else if(state==='ready')start()}
+function startFromTap(){state='running';startAt=performance.now();$('timer').className='timerbox running';setHint('Tap or press SPACE to stop');tick()}
+function reset(){cancelAnimationFrame(raf);clearTimeout(readyTimer);state='idle';elapsed=0;$('timer').className='timerbox';$('time').textContent='0.00';setHint('Tap or press SPACE to start')}
+function avg(n){if(solves.length<n)return '—';let arr=solves.slice(0,n).map(s=>s.ms).sort((a,b)=>a-b);let trimmed=arr.slice(1,-1);return fmt(trimmed.reduce((a,b)=>a+b,0)/trimmed.length)}
+function render(){ $('count').textContent=solves.length;$('best').textContent=solves.length?fmt(Math.min(...solves.map(s=>s.ms))):'—';$('ao5').textContent=avg(5);$('ao12').textContent=avg(12);$('solves').innerHTML=solves.length?solves.map((s,i)=>`<div class="solve"><span class="num">${solves.length-i}</span><b>${fmt(s.ms)}s</b><span class="scr muted">${s.event}</span><button data-del="${i}">×</button></div>`).join(''):'<div class="empty">No solves yet. Start your first solve!</div>';document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{solves.splice(+b.dataset.del,1);save();render()})}
+$('timer').addEventListener('pointerdown',e=>{if(state==='idle')pressStart()});$('timer').addEventListener('pointerup',e=>{if(state==='ready')releaseStart()});$('timer').addEventListener('pointerleave',()=>{if(state==='ready')releaseStart()});$('timer').addEventListener('click',()=>{if(state==='running')stop()});
+document.addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;e.preventDefault();spaceDown=true;if(state==='running')stop();else pressStart()});
+document.addEventListener('keyup',e=>{if(e.code==='Space'){spaceDown=false;releaseStart()}});
+$('newScramble').onclick=makeScramble;$('event').onchange=makeScramble;$('reset').onclick=reset;$('clear').onclick=()=>{if(confirm('Delete all solves in this session?')){solves=[];save();render();reset()}};$('manual').onclick=()=>{let v=prompt('Enter solve time in seconds (example: 12.45)');if(v===null)return;let n=Number(v);if(!Number.isFinite(n)||n<=0){alert('Enter a valid time greater than zero.');return}solves.unshift({ms:Math.round(n*1000),scramble,event:$('event').value,at:Date.now()});save();render();makeScramble()};$('theme').onclick=()=>document.body.classList.toggle('light');
+makeScramble();render();
+</script></body></html>
