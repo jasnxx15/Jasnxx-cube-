@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>WakeUp — Free Online Alarm Clock</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e31;--panel2:#1a2941;--text:#f4f7ff;--muted:#9aa9c2;--accent:#82e6c2;--accent2:#7da8ff;--danger:#ff8192}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#243d5b 0%,#0b1220 55%);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);display:flex;justify-content:center;padding:32px 16px}
+main{width:min(760px,100%)}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:34px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px;letter-spacing:.2px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#081322;font-size:20px}.tag{color:var(--accent);border:1px solid #315e5b;background:#102c2c;padding:7px 11px;border-radius:99px;font-size:12px;font-weight:700}
+.hero{text-align:center;padding:20px 10px 30px}.eyebrow{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:2px;font-weight:800}.time{font-size:clamp(64px,13vw,112px);font-weight:750;letter-spacing:-6px;line-height:1.1;margin:12px 0 4px;font-variant-numeric:tabular-nums}.date{color:var(--muted);font-size:15px}.timezone{color:#71839f;font-size:12px;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:linear-gradient(160deg,#18263b,#111b2c);border:1px solid #2a3a53;border-radius:22px;padding:22px;box-shadow:0 18px 50px #0003}.card h2{font-size:17px;margin:0 0 18px}.field{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select{width:100%;background:#0d1727;color:var(--text);border:1px solid #344660;border-radius:12px;padding:12px 13px;font:inherit;outline:none}.field input:focus,.field select:focus{border-color:var(--accent)}.time-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:800;cursor:pointer;transition:transform .15s,filter .15s}.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.primary{background:var(--accent);color:#071a19;width:100%}.secondary{background:#293b56;color:var(--text)}.danger{background:#492633;color:#ffdce2}.alarm-list{display:flex;flex-direction:column;gap:10px}.empty{border:1px dashed #3a4b65;border-radius:14px;padding:20px;text-align:center;color:var(--muted);font-size:13px}.alarm{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;background:#0d1727;border:1px solid #2a3b55;border-radius:15px}.alarm-time{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.alarm-meta{font-size:11px;color:var(--muted);margin-top:3px}.alarm-actions{display:flex;align-items:center;gap:8px}.toggle{appearance:none;width:42px;height:24px;border-radius:99px;background:#45546a;position:relative;cursor:pointer;transition:.2s}.toggle:before{content:"";position:absolute;width:18px;height:18px;top:3px;left:3px;border-radius:50%;background:white;transition:.2s}.toggle:checked{background:#3dba98}.toggle:checked:before{transform:translateX(18px)}.icon-btn{border:0;background:#26364e;color:#dce6f7;border-radius:9px;padding:8px 10px;cursor:pointer}.footer{color:#74849e;font-size:11px;text-align:center;margin:20px 0 4px;line-height:1.6}.overlay{position:fixed;inset:0;background:#050a12df;display:none;place-items:center;padding:20px;z-index:5}.overlay.show{display:grid}.ringbox{width:min(420px,100%);text-align:center;background:#17263b;border:1px solid #46617e;border-radius:25px;padding:32px;box-shadow:0 20px 80px #0009}.ringicon{font-size:45px;animation:ring .7s infinite alternate}@keyframes ring{to{transform:rotate(18deg)}}.ringbox h2{font-size:27px;margin:12px 0 5px}.ringtime{font-size:48px;font-weight:850;margin:5px 0 22px}.ringbuttons{display:flex;gap:10px}.ringbuttons button{flex:1}.note{color:var(--muted);font-size:12px;line-height:1.5;margin-top:14px}
+@media(max-width:620px){body{padding:20px 13px}.grid{grid-template-columns:1fr}.hero{padding-top:10px}.time{letter-spacing:-4px}.card{padding:19px}header{margin-bottom:20px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><div class="logo">◷</div> WakeUp <span style="font-weight:500;color:#9aa9c2">Alarm Clock</span></div><span class="tag">100% FREE</span></header>
+<section class="hero">
+<div class="eyebrow">Your time, your rhythm</div>
+<div class="time" id="clock">--:--:--</div>
+<div class="date" id="date">Loading date…</div>
+<div class="timezone" id="zone"></div>
+</section>
+<div class="grid">
+<section class="card">
+<h2>＋ Set a new alarm</h2>
+<div class="field"><label for="alarmTime">ALARM TIME</label><input id="alarmTime" type="time" required></div>
+<div class="field"><label for="alarmLabel">LABEL (OPTIONAL)</label><input id="alarmLabel" maxlength="32" placeholder="e.g. Wake up, Study time"></div>
+<div class="time-row">
+<div class="field"><label for="sound">ALARM SOUND</label><select id="sound"><option value="classic">Classic bell</option><option value="digital">Digital beeps</option><option value="gentle">Gentle chime</option></select></div>
+<div class="field"><label for="snooze">SNOOZE</label><select id="snooze"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="0">Off</option></select></div>
+</div>
+<button class="btn primary" id="addAlarm">Add alarm</button>
+<div class="note">Tip: Allow notifications if your browser asks. Keep this tab open and your device awake for reliable alarms.</div>
+</section>
+<section class="card">
+<h2>◷ Your alarms <span id="alarmCount" style="color:var(--muted);font-size:12px;font-weight:500"></span></h2>
+<div class="alarm-list" id="alarmList"><div class="empty">No alarms yet. Add one to get started.</div></div>
+</section>
+</div>
+<div class="footer">WakeUp is free to use. Alarm times follow your device's local time.<br>For alarms to sound, keep this page open in your browser.</div>
+</main>
+<div class="overlay" id="ringOverlay" role="dialog" aria-modal="true" aria-labelledby="ringTitle">
+<div class="ringbox"><div class="ringicon">🔔</div><h2 id="ringTitle">Alarm is ringing!</h2><div class="ringtime" id="ringTime">--:--</div><div class="ringbuttons"><button class="btn secondary" id="snoozeBtn">Snooze</button><button class="btn primary" id="stopBtn">Dismiss</button></div><div class="note" id="ringLabel"></div></div>
+</div>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = 'wakeup-alarms-v1';
+let alarms = [];
+let audioContext = null, soundTimer = null, activeAlarm = null, lastMinute = '';
+const pad = n => String(n).padStart(2,'0');
+const nowTime = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+function updateClock(){
+ const d = new Date();
+ $('clock').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+ $('date').textContent = d.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ $('zone').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local time';
+ const minute = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}-${pad(d.getHours())}:${pad(d.getMinutes())}`;
+ if(minute !== lastMinute){ lastMinute = minute; checkAlarms(); }
+}
+function save(){ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(alarms));}catch(e){console.warn('Could not save alarms',e);} }
+function load(){ try{const raw=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');alarms=Array.isArray(raw)?raw.filter(a=>a&&typeof a.id==='string'&&typeof a.time==='string'):[];}catch{alarms=[];} render(); }
+function render(){
+ $('alarmCount').textContent = alarms.length ? `(${alarms.length})` : '';
+ if(!alarms.length){$('alarmList').innerHTML='<div class="empty">No alarms yet. Add one to get started.</div>';return;}
+ $('alarmList').innerHTML='';
+ alarms.sort((a,b)=>a.time.localeCompare(b.time)).forEach(a=>{
+  const item=document.createElement('div');item.className='alarm';
+  const info=document.createElement('div');info.style.minWidth='0';
+  const t=document.createElement('div');t.className='alarm-time';t.textContent=formatTime(a.time);
+  const m=document.createElement('div');m.className='alarm-meta';m.textContent=(a.label||'Alarm')+' · '+(a.enabled?'On':'Off');
+  info.append(t,m);
+  const actions=document.createElement('div');actions.className='alarm-actions';
+  const toggle=document.createElement('input');toggle.type='checkbox';toggle.className='toggle';toggle.checked=!!a.enabled;toggle.setAttribute('aria-label','Enable alarm');toggle.addEventListener('change',()=>{a.enabled=toggle.checked;save();render();});
+  const del=document.createElement('button');del.className='icon-btn';del.textContent='✕';del.setAttribute('aria-label','Delete alarm');del.addEventListener('click',()=>{alarms=alarms.filter(x=>x.id!==a.id);save();render();});
+  actions.append(toggle,del);item.append(info,actions);$('alarmList').append(item);
+ });
+}
+function formatTime(value){const [h,m]=value.split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);return d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}
+$('addAlarm').addEventListener('click',()=>{
+ const time=$('alarmTime').value;if(!time){$('alarmTime').focus();return;}
+ alarms.push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())),time,label:$('alarmLabel').value.trim(),sound:$('sound').value,snooze:Number($('snooze').value),enabled:true,lastFired:''});
+ save();render();$('alarmLabel').value='';$('alarmTime').value='';ensureAudio();
+});
+function checkAlarms(){
+ const today=new Date().toDateString(), time=nowTime();
+ for(const a of alarms){
+  if(a.enabled&&a.time===time&&a.lastFired!==today){a.lastFired=today;save();ring(a);}
+ }
+}
+function ensureAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(C){audioContext ||= new C();if(audioContext.state==='suspended')audioContext.resume();}}catch(e){console.warn('Audio unavailable',e);}}
+function tone(freq,duration,when,volume=.16){
+ if(!audioContext)return;
+ const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+ osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(volume,when+.025);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+ osc.connect(gain);gain.connect(audioContext.destination);osc.start(when);osc.stop(when+duration+.03);
+}
+function playPattern(){
+ if(!audioContext)return;
+ const start=audioContext.currentTime, type=activeAlarm?.sound||'classic';
+ if(type==='digital'){tone(880,.18,start);tone(660,.18,start+.25);tone(880,.18,start+.5);}
+ else if(type==='gentle'){tone(523,.45,start,.12);tone(659,.45,start+.32,.12);tone(784,.65,start+.64,.12);}
+ else {tone(784,.22,start);tone(988,.22,start+.27);tone(784,.22,start+.54);tone(988,.35,start+.81);}
+}
+function ring(a){
+ if(activeAlarm)stopRing();
+ activeAlarm=a;ensureAudio();$('ringTitle').textContent=a.label||'Alarm is ringing!';$('ringTime').textContent=formatTime(a.time);$('ringLabel').textContent='Time to get up!';
+ $('snoozeBtn').style.display=a.snooze>0?'block':'none';$('ringOverlay').classList.add('show');
+ playPattern();soundTimer=setInterval(playPattern,1800);
+ try{if('Notification'in window&&Notification.permission==='granted')new Notification('WakeUp alarm',{body:a.label||'Your alarm is ringing'});}catch{}
+}
+function stopRing(){if(soundTimer){clearInterval(soundTimer);soundTimer=null;}activeAlarm=null;$('ringOverlay').classList.remove('show');}
+$('stopBtn').addEventListener('click',stopRing);
+$('snoozeBtn').addEventListener('click',()=>{
+ if(!activeAlarm)return;const a=activeAlarm,minutes=a.snooze;stopRing();
+ if(minutes>0){const d=new Date(Date.now()+minutes*60000);const time=`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  alarms.push({id:'snooze-'+Date.now(),time,label:(a.label||'Alarm')+' (Snooze)',sound:a.sound,snooze:0,enabled:true,lastFired:''});save();render();
+ }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeAlarm)stopRing();});
+document.addEventListener('pointerdown',()=>{ensureAudio();},{once:true});
+if('Notification'in window&&Notification.permission==='default'){
+ // Permission is requested only after the user adds an alarm, not on page load.
+ $('addAlarm').addEventListener('click',()=>{if(Notification.permission==='default')Notification.requestPermission().catch(()=>{});},{once:true});
+}
+$('alarmTime').value=(()=>{const d=new Date(Date.now()+60000);return `${pad(d.getHours())}:${pad(d.getMinutes())}`;})();
+load();updateClock();setInterval(updateClock,250);
+})();
+</script>
+</body>
+</html>
