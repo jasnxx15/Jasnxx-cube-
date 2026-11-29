@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09090d">
+<title>JASNXX Movie Hub</title>
+<style>
+:root{--bg:#09090d;--panel:#15151d;--panel2:#20202b;--red:#ff304f;--text:#f6f6f8;--muted:#a5a5b3;--line:#30303d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#3b101d 0,transparent 45%),var(--bg);color:var(--text);font-family:system-ui,Arial,sans-serif}
+header{padding:22px 16px 14px;max-width:1100px;margin:auto}.brand{font-size:clamp(25px,5vw,38px);font-weight:900;letter-spacing:1px}.brand span{color:var(--red)}.sub{color:var(--muted);margin-top:4px;font-size:14px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.tab{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700}.tab.active{background:var(--red);border-color:var(--red)}
+main{max-width:1100px;margin:auto;padding:12px 16px 40px}.view{display:none}.view.active{display:block}
+.hero{border:1px solid #49202b;background:linear-gradient(115deg,#281019,#17131d 65%,#101018);border-radius:18px;padding:22px;margin:8px 0 20px}.hero h1{font-size:clamp(25px,5vw,38px);margin:0 0 8px}.hero p{color:#d2c5cb;max-width:650px;line-height:1.5;margin:0 0 15px}
+h2{font-size:21px;margin:18px 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:linear-gradient(145deg,#1c1c27,#121219);border:1px solid var(--line);border-radius:15px;padding:16px}.card h3{margin:5px 0 6px}.card p{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 12px}.source-icon{font-size:28px}
+button,.linkbtn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:750;cursor:pointer;text-decoration:none;display:inline-block}.secondary{background:var(--panel2);border:1px solid var(--line)}
+.note{background:#191821;border-left:3px solid var(--red);border-radius:8px;padding:12px;color:var(--muted);font-size:13px;line-height:1.5;margin:14px 0}
+input[type=search],input[type=text]{width:100%;background:#111118;color:white;border:1px solid var(--line);padding:13px;border-radius:10px;font-size:15px;margin:8px 0}
+.playerbox{background:#050507;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:14px}
+video{display:block;width:100%;max-height:65vh;background:#000}
+.empty{padding:28px 14px;text-align:center;color:var(--muted)}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.filelabel{display:inline-block;background:var(--red);color:#fff;padding:11px 14px;border-radius:10px;font-weight:800;cursor:pointer}
+#fileInput{display:none}.playlist{margin-top:12px;display:grid;gap:7px}.track{padding:10px 12px;background:var(--panel2);border-radius:9px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px}
+small{color:var(--muted)}footer{text-align:center;color:#777785;padding:15px;font-size:12px}
+@media(max-width:500px){main{padding:8px 12px 30px}.hero{padding:17px}.grid{grid-template-columns:1fr 1fr}.card{padding:13px}.card p{font-size:12px}.linkbtn{font-size:12px;padding:9px 10px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">JASNXX <span>MOVIE HUB</span></div>
+  <div class="sub">Discover legal free films and play your own videos offline.</div>
+  <nav>
+    <button class="tab active" data-view="home">Discover</button>
+    <button class="tab" data-view="online">Free online movies</button>
+    <button class="tab" data-view="offline">Offline player</button>
+  </nav>
+</header>
+<main>
+<section class="view active" id="home">
+  <div class="hero">
+    <h1>Your movie space. Anytime.</h1>
+    <p>Find films from legitimate free movie libraries, explore trailers, or play video files saved on your phone—even without internet.</p>
+    <div class="row"><button onclick="showView('online')">Explore free movies</button><button class="secondary" onclick="showView('offline')">Open offline player</button></div>
+  </div>
+  <h2>Choose how to watch</h2>
+  <div class="grid">
+    <article class="card"><div class="source-icon">🌐</div><h3>Watch online</h3><p>Browse public-domain and other authorized free-film collections. Availability depends on each film and your region.</p><button onclick="showView('online')">Browse sources</button></article>
+    <article class="card"><div class="source-icon">📱</div><h3>Watch offline</h3><p>Select a video already saved on your phone. Playback happens locally in your browser.</p><button onclick="showView('offline')">Choose a video</button></article>
+    <article class="card"><div class="source-icon">🎞️</div><h3>Find trailers</h3><p>Search for movie trailers and official previews on YouTube.</p><button onclick="openTrailerSearch()">Search trailers</button></article>
+  </div>
+  <div class="note"><b>Important:</b> This app does not unlock paid streaming services or provide pirated copies. Use films that the source clearly marks as free to watch or legally available in your location.</div>
+</section>
+<section class="view" id="online">
+  <div class="hero"><h1>Free & legal movie sources</h1><p>Open a trusted collection and check the rights and viewing availability on the source page before watching.</p></div>
+  <input type="search" id="sourceSearch" placeholder="Search sources (e.g. archive, classic, documentary)" aria-label="Search movie sources">
+  <div class="grid" id="sources">
+    <article class="card" data-tags="internet archive classic feature films public domain"><div class="source-icon">🏛️</div><h3>Internet Archive</h3><p>A large digital archive with a feature-film collection. Rights vary by title; check each item's details.</p><a class="linkbtn" href="https://archive.org/details/feature_films" target="_blank" rel="noopener">Explore films ↗</a></article>
+    <article class="card" data-tags="nfb canada documentary animation"><div class="source-icon">🍁</div><h3>National Film Board of Canada</h3><p>Official collection of documentaries, animation, and films. Some titles may have regional restrictions.</p><a class="linkbtn" href="https://www.nfb.ca/films/" target="_blank" rel="noopener">Watch at NFB ↗</a></article>
+    <article class="card" data-tags="wikimedia commons public domain creative commons"><div class="source-icon">🌍</div><h3>Wikimedia Commons</h3><p>Community media library with films and video files under various free licenses. Check the license on each file.</p><a class="linkbtn" href="https://commons.wikimedia.org/wiki/Category:Films" target="_blank" rel="noopener">Browse films ↗</a></article>
+    <article class="card" data-tags="youtube official trailers free films"><div class="source-icon">▶️</div><h3>YouTube official channels</h3><p>Find trailers and films posted by authorized distributors, studios, and rights holders.</p><a class="linkbtn" href="https://www.youtube.com/results?search_query=official+free+full+movie" target="_blank" rel="noopener">Find official uploads ↗</a></article>
+  </div>
+  <div class="note">A movie being listed online does not automatically mean it is public domain. Confirm that the specific title is authorized for free streaming or download.</div>
+</section>
+<section class="view" id="offline">
+  <div class="hero"><h1>Offline video player</h1><p>Choose a video saved on your phone. Once selected, it plays without an internet connection.</p><label class="filelabel" for="fileInput">＋ Choose video files</label><input id="fileInput" type="file" accept="video/*,.mp4,.webm,.mkv,.mov" multiple></div>
+  <div class="playerbox" id="playerbox"><div class="empty">🎬<br><br>No video selected yet.<br><small>Choose a saved video file above to start playback.</small></div></div>
+  <div class="row" style="margin-top:12px"><button class="secondary" id="prevBtn" disabled>Previous</button><button class="secondary" id="nextBtn" disabled>Next</button><small id="fileInfo">No file loaded</small></div>
+  <div class="playlist" id="playlist"></div>
+  <div class="note">Supported formats depend on your browser and device. MP4 with H.264 video and AAC audio is usually the safest choice. The player does not download movies from streaming services.</div>
+</section>
+</main>
+<footer>JASNXX MOVIE HUB • A personal movie discovery and local video player</footer>
+<script>
+const tabs=[...document.querySelectorAll('.tab')];
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));tabs.forEach(t=>t.classList.toggle('active',t.dataset.view===id));window.scrollTo({top:0,behavior:'smooth'})}
+tabs.forEach(t=>t.addEventListener('click',()=>showView(t.dataset.view)));
+function openTrailerSearch(){window.open('https://www.youtube.com/results?search_query=official+movie+trailers','_blank','noopener')}
+document.getElementById('sourceSearch').addEventListener('input',e=>{let q=e.target.value.toLowerCase();document.querySelectorAll('#sources .card').forEach(c=>c.style.display=(c.innerText+' '+c.dataset.tags).toLowerCase().includes(q)?'':'none')});
+let files=[],index=-1,urls=[];
+const input=document.getElementById('fileInput'),box=document.getElementById('playerbox'),info=document.getElementById('fileInfo'),list=document.getElementById('playlist'),prev=document.getElementById('prevBtn'),next=document.getElementById('nextBtn');
+function loadFile(i){if(i<0||i>=files.length)return;index=i;let f=files[i],url=URL.createObjectURL(f);urls.push(url);box.innerHTML='';let v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=url;box.appendChild(v);info.textContent=f.name;prev.disabled=i===0;next.disabled=i===files.length-1;renderList();v.play().catch(()=>{});}
+function renderList(){list.innerHTML='';files.forEach((f,i)=>{let row=document.createElement('div');row.className='track';let name=document.createElement('span');name.textContent=(i===index?'▶ ':'')+f.name;name.style.overflow='hidden';name.style.textOverflow='ellipsis';let b=document.createElement('button');b.className='secondary';b.textContent='Play';b.onclick=()=>loadFile(i);row.append(name,b);list.append(row)})}
+input.addEventListener('change',()=>{files=Array.from(input.files||[]);index=-1;urls.forEach(URL.revokeObjectURL);urls=[];if(files.length)loadFile(0);else{box.innerHTML='<div class="empty">No video selected.</div>';info.textContent='No file loaded'}});
+prev.onclick=()=>loadFile(index-1);next.onclick=()=>loadFile(index+1);
+window.addEventListener('pagehide',()=>urls.forEach(URL.revokeObjectURL));
+</script>
+</body>
+</html>
