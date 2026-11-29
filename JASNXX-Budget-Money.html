@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09090d">
+<title>JASNXX Budget Money</title>
+<style>
+:root{--bg:#09090d;--panel:#15151d;--panel2:#20202b;--red:#ff304f;--green:#42d392;--text:#f5f5f7;--muted:#a5a5b3;--line:#30303d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#29101a 0,transparent 42%),var(--bg);color:var(--text);font-family:system-ui,Arial,sans-serif}
+header{max-width:1050px;margin:auto;padding:24px 16px 10px}.brand{font-size:clamp(25px,5vw,38px);font-weight:900;letter-spacing:1px}.brand span{color:var(--red)}.sub{color:var(--muted);font-size:13px}
+main{max-width:1050px;margin:auto;padding:14px 16px 40px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:11px}
+.card,.panel{background:linear-gradient(145deg,#1c1c27,#121219);border:1px solid var(--line);border-radius:15px;padding:16px}
+.card .label{font-size:12px;color:var(--muted)}.amount{font-size:clamp(21px,4vw,29px);font-weight:850;margin-top:6px;overflow-wrap:anywhere}.green{color:var(--green)}.red{color:var(--red)}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.panel h2{font-size:18px;margin:0 0 13px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,select{width:100%;background:#0d0d13;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:12px;font:inherit}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--red);color:white;font-weight:800;cursor:pointer}.secondary{background:var(--panel2);border:1px solid var(--line)}.full{width:100%;margin-top:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+h2.section{font-size:20px;margin:22px 0 10px}
+.progress{height:11px;border-radius:99px;background:#30303d;overflow:hidden;margin:10px 0}.bar{height:100%;width:0;background:var(--green);border-radius:99px;transition:width .2s}
+.transaction{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.transaction:last-child{border:0}.tx-title{font-weight:700}.tx-meta{font-size:12px;color:var(--muted);margin-top:3px}.tx-right{text-align:right;white-space:nowrap}.delete{padding:6px 9px;margin-left:6px}
+.empty{color:var(--muted);text-align:center;padding:22px 8px;font-size:13px}.hint{color:var(--muted);font-size:12px;line-height:1.5}
+footer{text-align:center;color:#777785;font-size:12px;padding:12px}
+@media(max-width:650px){.layout{grid-template-columns:1fr}main{padding:10px 12px 30px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand">JASNXX <span>BUDGET MONEY</span></div><div class="sub">Track your money • Plan your budget • Grow your savings</div></header>
+<main>
+<section class="cards">
+ <div class="card"><div class="label">TOTAL BALANCE</div><div class="amount" id="balance">₱0.00</div></div>
+ <div class="card"><div class="label">TOTAL INCOME</div><div class="amount green" id="income">₱0.00</div></div>
+ <div class="card"><div class="label">TOTAL EXPENSES</div><div class="amount red" id="expenses">₱0.00</div></div>
+ <div class="card"><div class="label">SAVINGS GOAL</div><div class="amount" id="goalAmount">₱0.00</div></div>
+</section>
+<section class="layout">
+ <div class="panel">
+  <h2>Add transaction</h2>
+  <form id="txForm">
+   <label for="type">Type</label><select id="type"><option value="income">Income</option><option value="expense">Expense</option></select>
+   <label for="desc">Description</label><input id="desc" type="text" maxlength="50" placeholder="e.g. Allowance, snacks" required>
+   <label for="amount">Amount (PHP ₱)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+   <label for="category">Category</label><select id="category"><option>Allowance</option><option>Salary</option><option>Gift</option><option>Food</option><option>Transport</option><option>School</option><option>Shopping</option><option>Bills</option><option>Savings</option><option>Other</option></select>
+   <label for="date">Date</label><input id="date" type="date" required>
+   <button class="full" type="submit">＋ Add transaction</button>
+  </form>
+ </div>
+ <div class="panel">
+  <h2>Budget & savings goals</h2>
+  <label for="budget">Monthly spending budget (₱)</label><input id="budget" type="number" min="0" step="0.01" placeholder="Set monthly budget">
+  <label for="goal">Savings goal (₱)</label><input id="goal" type="number" min="0" step="0.01" placeholder="Set savings target">
+  <button class="full" id="saveGoals">Save goals</button>
+  <p class="hint" id="budgetText">Set a budget to track your monthly expenses.</p><div class="progress"><div class="bar" id="budgetBar"></div></div>
+  <p class="hint" id="savingsText">Your savings progress will appear here.</p><div class="progress"><div class="bar" id="savingsBar"></div></div>
+ </div>
+</section>
+<h2 class="section">Transaction history</h2>
+<div class="panel">
+ <div class="row"><input id="search" type="search" placeholder="Search transactions..." aria-label="Search transactions"><select id="filter" aria-label="Filter transactions"><option value="all">All types</option><option value="income">Income</option><option value="expense">Expenses</option></select></div>
+ <div id="history"><div class="empty">No transactions yet. Add your first transaction above.</div></div>
+ <div class="row" style="margin-top:12px"><button class="secondary" id="export">Export CSV</button><button class="secondary" id="clear">Clear all data</button></div>
+</div>
+<p class="hint" style="margin-top:14px">Privacy: your entries are saved in this browser on this device using local storage. Clearing browser data may erase them. This is a personal budgeting tool, not a bank account.</p>
+</main><footer>JASNXX BUDGET MONEY • Offline personal finance tracker</footer>
+<script>
+const KEY='jasnxx_budget_v1';
+let data={transactions:[],budget:0,goal:0};
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&Array.isArray(saved.transactions))data={...data,...saved}}catch(e){}
+const $=id=>document.getElementById(id);
+const peso=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=new Date();$('date').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+$('budget').value=data.budget||'';$('goal').value=data.goal||'';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert('Could not save. Your browser storage may be full or disabled.')}} 
+function totals(){let income=data.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0),expense=data.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);return{income,expense,balance:income-expense}}
+function render(){
+ const t=totals();$('balance').textContent=peso(t.balance);$('balance').className='amount '+(t.balance<0?'red':'');$('income').textContent=peso(t.income);$('expenses').textContent=peso(t.expense);$('goalAmount').textContent=peso(data.goal);
+ const now=new Date(),month=now.toISOString().slice(0,7),monthly=data.transactions.filter(x=>x.type==='expense'&&x.date.slice(0,7)===month).reduce((s,x)=>s+x.amount,0);
+ if(data.budget>0){let pct=monthly/data.budget*100;$('budgetText').textContent=`This month: ${peso(monthly)} of ${peso(data.budget)} (${Math.round(pct)}%). ${pct>100?'You are over budget.':peso(Math.max(0,data.budget-monthly))+' remaining.'}`;$('budgetBar').style.width=Math.min(100,pct)+'%';$('budgetBar').style.background=pct>100?'var(--red)':'var(--green)'}else{$('budgetText').textContent='Set a budget to track your monthly expenses.';$('budgetBar').style.width='0'}
+ let saved=Math.max(0,t.balance),sp=data.goal>0?saved/data.goal*100:0;$('savingsText').textContent=data.goal>0?`Balance toward goal: ${peso(saved)} of ${peso(data.goal)} (${Math.round(sp)}%).`:'Set a savings goal to track your progress.';$('savingsBar').style.width=Math.min(100,sp)+'%';
+ const q=$('search').value.toLowerCase(),f=$('filter').value;let arr=[...data.transactions].reverse().filter(x=>(f==='all'||x.type===f)&&(x.desc+' '+x.category).toLowerCase().includes(q));$('history').innerHTML='';
+ if(!arr.length){$('history').innerHTML='<div class="empty">No matching transactions.</div>';return}
+ arr.forEach(x=>{let el=document.createElement('div');el.className='transaction';let left=document.createElement('div'),name=document.createElement('div'),meta=document.createElement('div'),right=document.createElement('div'),amt=document.createElement('div'),del=document.createElement('button');name.className='tx-title';name.textContent=x.desc;meta.className='tx-meta';meta.textContent=x.category+' · '+x.date;left.append(name,meta);right.className='tx-right';amt.className=x.type==='income'?'green':'red';amt.textContent=(x.type==='income'?'+':'−')+peso(x.amount);del.className='secondary delete';del.textContent='Delete';del.onclick=()=>{if(confirm('Delete this transaction?')){data.transactions=data.transactions.filter(t=>t.id!==x.id);save();render()}};right.append(amt,del);el.append(left,right);$('history').append(el)})
+}
+$('txForm').addEventListener('submit',e=>{e.preventDefault();let amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<=0){alert('Enter an amount greater than zero.');return}data.transactions.push({id:Date.now()+Math.random(),type:$('type').value,desc:$('desc').value.trim(),amount,category:$('category').value,date:$('date').value});save();$('desc').value='';$('amount').value='';render()});
+$('saveGoals').onclick=()=>{data.budget=Math.max(0,Number($('budget').value)||0);data.goal=Math.max(0,Number($('goal').value)||0);save();render()};
+$('search').addEventListener('input',render);$('filter').addEventListener('change',render);
+$('clear').onclick=()=>{if(confirm('Delete all transactions and budget goals? This cannot be undone.')){data={transactions:[],budget:0,goal:0};$('budget').value='';$('goal').value='';save();render()}};
+$('export').onclick=()=>{let rows=[['Type','Description','Amount PHP','Category','Date'],...data.transactions.map(t=>[t.type,t.desc,t.amount,t.category,t.date])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');let blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='jasnxx-budget-transactions.csv';a.click();URL.revokeObjectURL(url)};
+render();
+</script>
+</body></html>
