@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09090d"><title>JASNXX Offline AI</title>
+<style>
+:root{--bg:#09090d;--panel:#15151e;--panel2:#20202b;--text:#f4f4f7;--muted:#a4a4b4;--line:#30303c;--red:#ff3151;--green:#52dfa0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#39101b,transparent 35%),var(--bg);color:var(--text);font:15px system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}
+header{padding:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);background:#0c0c12d9;backdrop-filter:blur(10px)}
+.brand{font-weight:950;letter-spacing:2px;color:var(--red)}.status{font-size:11px;color:var(--green);margin-top:3px}
+button,textarea{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:10px 12px}
+button{cursor:pointer;font-weight:700}button.primary{background:var(--red);border-color:var(--red)}
+main{width:100%;max-width:850px;margin:0 auto;flex:1;min-height:0;display:flex;flex-direction:column;padding:15px}
+.welcome{text-align:center;margin:auto 0 18px}.orb{width:64px;height:64px;border-radius:22px;background:linear-gradient(135deg,#ff3151,#77142a);display:grid;place-items:center;font-size:30px;margin:0 auto 13px;box-shadow:0 12px 35px #ff31512c}
+h1{font-size:25px;margin:0 0 6px}.muted{color:var(--muted);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}.chips button{font-size:12px;background:var(--panel2)}
+#chat{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:8px 1px 16px}
+.msg{max-width:88%;padding:12px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.user{align-self:flex-end;background:#68182a;border:1px solid #9b2940;border-bottom-right-radius:5px}
+.bot{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
+.label{font-size:10px;letter-spacing:1px;color:var(--muted);font-weight:800;margin-bottom:4px}
+.composer{display:flex;gap:8px;align-items:flex-end;border:1px solid var(--line);background:var(--panel);padding:8px;border-radius:17px;margin-top:8px}
+textarea{flex:1;resize:none;min-height:44px;max-height:120px;border:0;background:transparent;outline:none;padding:10px}
+.composer button{min-width:48px;min-height:44px}.bottom{font-size:10px;color:var(--muted);text-align:center;padding:8px}
+.light{--bg:#f3f3f7;--panel:#fff;--panel2:#eeeef4;--text:#171720;--muted:#666679;--line:#d8d8e2;background:var(--bg);color:var(--text)}.light header{background:#ffffffdd}
+@media(max-width:550px){main{padding:10px}.msg{max-width:94%}}
+</style></head><body>
+<header><div><div class="brand">JASNXX • OFFLINE AI</div><div class="status">● OFFLINE MODE • NO INTERNET REQUIRED</div></div><button id="theme">☀ / Dark</button></header>
+<main><div id="chat" aria-live="polite"><div class="welcome" id="welcome"><div class="orb">✦</div><h1>Hello! I'm JASNXX AI</h1><div class="muted">Your offline assistant. Ask a question or choose a quick prompt.</div><div class="chips"><button data-prompt="Explain how a Rubik's Cube works.">Rubik's Cube</button><button data-prompt="Give me a simple math example.">Math help</button><button data-prompt="Write a short motivational quote.">Motivation</button><button data-prompt="Tell me a fun fact.">Fun fact</button></div></div></div>
+<div class="composer"><textarea id="input" rows="1" placeholder="Message JASNXX AI…" aria-label="Message"></textarea><button class="primary" id="send">➤</button></div><div class="bottom">Runs locally in this browser. Answers come from a small built-in knowledge base, not a trained large language model.</div></main>
+<script>
+const $=id=>document.getElementById(id),chat=$('chat');
+const knowledge=[
+{keys:['hello','hi','hey','kumusta','good morning','good evening'],answer:'Hello! I am JASNXX Offline AI. I can answer a few built-in topics without internet. What would you like to learn?'},
+{keys:['rubik','cube','algorithm','f2l','oll','pll'],answer:"A 3×3 Rubik’s Cube has 6 faces and 3 layers. A common solving method is CFOP: Cross, F2L, OLL, then PLL.\n\nNotation:\nR = right face, L = left, U = upper, D = down, F = front, B = back.\n' means counter-clockwise, and 2 means turn twice.\n\nExample trigger: R U R' U'."},
+{keys:['math','addition','add','plus'],answer:'Addition combines numbers. Example: 24 + 18 = 42.\nBreak it down: 24 + 10 = 34, then 34 + 8 = 42.'},
+{keys:['subtract','minus','minus'],answer:'Subtraction finds the difference. Example: 50 − 17 = 33.'},
+{keys:['multiply','multiplication','times'],answer:'Multiplication is repeated addition. Example: 6 × 4 = 24 because 6 + 6 + 6 + 6 = 24.'},
+{keys:['divide','division'],answer:'Division shares a number into equal groups. Example: 20 ÷ 5 = 4.'},
+{keys:['science','planet','solar system'],answer:'The Solar System has eight planets orbiting the Sun: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune.'},
+{keys:['html','website','css','javascript','code'],answer:'HTML gives a webpage its structure, CSS styles its appearance, and JavaScript adds interactions. You can build a simple website with these three technologies.'},
+{keys:['offline','internet','work without'],answer:'I can run offline because this assistant page and its small knowledge base are stored on your device. I cannot search the web or know new events without internet.'},
+{keys:['who are you','your name','jasnxx'],answer:"I'm JASNXX Offline AI, a simple local assistant demo. I don't send your messages to a server."},
+{keys:['joke','funny'],answer:'Why did the computer go to the doctor? Because it caught a virus!'},
+{keys:['fact','fun fact'],answer:'Fun fact: An octopus has three hearts and blue blood.'},
+{keys:['motivation','quote','inspire'],answer:'Small progress is still progress. Keep learning, practice consistently, and improve one step at a time.'},
+{keys:['thank','thanks','salamat'],answer:"You're welcome! Keep exploring and learning."},
+{keys:['help','what can you do','features'],answer:'I can respond to basic built-in topics such as Rubik’s Cube, beginner math, simple science facts, coding basics, jokes, and motivation. This offline demo has limited knowledge and cannot answer every question.'}
+];
+function reply(q){let s=q.toLowerCase();let hit=knowledge.find(k=>k.keys.some(w=>s.includes(w)));if(hit)return hit.answer;
+let nums=s.match(/-?\d+(?:\.\d+)?/g);if(nums&&nums.length>=2){let a=Number(nums[0]),b=Number(nums[1]);if(s.includes('+')||s.includes('plus'))return `${a} + ${b} = ${a+b}`;if(s.includes(' x ')||s.includes('*')||s.includes('times'))return `${a} × ${b} = ${a*b}`;if(s.includes('/')||s.includes('divide'))return b===0?'Cannot divide by zero.':`${a} ÷ ${b} = ${a/b}`;if(s.includes('-'))return `${a} − ${b} = ${a-b}`;}
+return "I don't have a built-in answer for that yet. This is a basic offline assistant, so my knowledge is limited. Try asking about Rubik’s Cubes, beginner math, science facts, HTML/CSS/JavaScript, or motivation."}
+function add(text,who){let w=$('welcome');if(w)w.remove();let d=document.createElement('div');d.className='msg '+who;let label=document.createElement('div');label.className='label';label.textContent=who==='user'?'YOU':'JASNXX AI';let body=document.createElement('div');body.textContent=text;d.append(label,body);chat.append(d);chat.scrollTop=chat.scrollHeight}
+function send(text){let q=(text??$('input').value).trim();if(!q)return;add(q,'user');$('input').value='';setTimeout(()=>add(reply(q),'bot'),180)}
+$('send').onclick=()=>send();$('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>send(b.dataset.prompt));$('theme').onclick=()=>document.body.classList.toggle('light');
+</script></body></html>
