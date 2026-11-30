@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101426">
+  <title>Jason Cube Timer</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--bg:#101426;--panel:rgba(22,28,51,.72);--line:rgba(255,255,255,.12);--text:#f5f6ff;--muted:#a4aac5;--accent:#a78bfa;--accent2:#67e8f9;--danger:#fb7185;--good:#6ee7b7;--shadow:0 24px 80px rgba(0,0,0,.28)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;overflow-x:hidden}
+button,input,select{font:inherit}button{cursor:pointer;color:inherit}.wallpaper{position:fixed;inset:0;z-index:-2;overflow:hidden;background:radial-gradient(ellipse at 15% 15%,#40306d 0,transparent 45%),radial-gradient(ellipse at 85% 80%,#154b69 0,transparent 42%),#101426;transition:background .4s}
+.wallpaper:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(8,10,25,.25),rgba(8,10,25,.72))}
+.wallpaper-ocean{background:radial-gradient(ellipse at 15% 15%,#145b82 0,transparent 45%),radial-gradient(ellipse at 85% 80%,#123c6a 0,transparent 42%),#08182e}
+.wallpaper-sunset{background:radial-gradient(ellipse at 15% 15%,#9a4d37 0,transparent 45%),radial-gradient(ellipse at 85% 80%,#5c285d 0,transparent 42%),#1d1427}
+.wallpaper-emerald{background:radial-gradient(ellipse at 15% 15%,#17614f 0,transparent 45%),radial-gradient(ellipse at 85% 80%,#17496a 0,transparent 42%),#0c1b20}
+.wallpaper-mono{background:radial-gradient(ellipse at 30% 10%,#43465a 0,transparent 45%),#101116}
+.wallpaper-stars{background:radial-gradient(ellipse at 50% 30%,#293b72 0,transparent 55%),#080d20}
+.wallpaper-gradient{background:linear-gradient(135deg,#292044,#173c52 55%,#101426)}
+.wallpaper-custom{background-position:center;background-size:cover;background-repeat:no-repeat}
+.orb{position:absolute;border-radius:50%;filter:blur(65px);opacity:.28;z-index:0}.orb-one{width:320px;height:320px;background:#a78bfa;top:12%;left:-100px}.orb-two{width:360px;height:360px;background:#22d3ee;right:-140px;bottom:10%}
+.cube-scene{position:absolute;right:8%;top:13%;width:190px;height:190px;perspective:700px;z-index:0;opacity:.34}.cube3d{position:absolute;inset:35px;transform-style:preserve-3d;animation:spin 22s linear infinite}.face{position:absolute;width:120px;height:120px;border:1px solid rgba(255,255,255,.7);background:linear-gradient(135deg,rgba(167,139,250,.28),rgba(34,211,238,.12));box-shadow:inset 0 0 30px rgba(255,255,255,.07)}.front{transform:translateZ(60px)}.back{transform:rotateY(180deg) translateZ(60px)}.right{transform:rotateY(90deg) translateZ(60px)}.left{transform:rotateY(-90deg) translateZ(60px)}.top{transform:rotateX(90deg) translateZ(60px)}.bottom{transform:rotateX(-90deg) translateZ(60px)}@keyframes spin{to{transform:rotateX(360deg) rotateY(360deg)}}
+.app-shell{width:min(920px,calc(100% - 32px));margin:0 auto;padding:22px 0 40px;position:relative}.topbar,.top-actions,.brand,.section-heading,.scramble-meta,.timer-mode-row,.quick-actions{display:flex;align-items:center;justify-content:space-between}.topbar{margin-bottom:18px}.brand{justify-content:flex-start;gap:10px;font-weight:800;font-size:19px;text-decoration:none;color:var(--text)}.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#121528}.brand-accent{color:var(--accent2)}.top-actions{gap:12px}.status-pill{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px}.status-pill i{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 12px var(--good)}.status-pill.offline i{background:var(--danger);box-shadow:0 0 12px var(--danger)}
+.icon-button{border:1px solid var(--line);background:rgba(255,255,255,.07);width:38px;height:38px;border-radius:12px;font-size:17px}.trial-strip{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.055);font-size:12px;color:var(--muted);margin-bottom:16px}.text-button{background:none;border:0;color:var(--accent2);font-size:12px;font-weight:800;padding:7px}
+.glass{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:var(--shadow);border-radius:20px}.scramble-card{padding:20px 22px;margin-bottom:22px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--accent2);font-weight:800}.section-heading h1,.section-heading h2{font-size:20px;margin:4px 0 0}.section-heading h2{font-size:18px}.secondary-button{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:rgba(255,255,255,.07);font-size:12px;font-weight:800;transition:.2s}.secondary-button:hover,.icon-button:hover{background:rgba(255,255,255,.14);border-color:var(--accent)}.scramble-text{font-family:"DM Mono",monospace;font-size:clamp(16px,3vw,23px);line-height:1.7;letter-spacing:.5px;margin:18px 0 10px;min-height:76px}.scramble-meta{justify-content:flex-start;gap:16px;color:var(--muted);font-size:10px}
+.timer-section{text-align:center;padding:4px 0 24px}.timer-mode-row{max-width:620px;margin:0 auto 6px}.mode-tabs{display:flex;padding:4px;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:12px;gap:3px}.mode-tab{border:0;background:transparent;color:var(--muted);font-size:11px;padding:8px 13px;border-radius:9px}.mode-tab.active{background:rgba(255,255,255,.14);color:var(--text)}.timer-hint{font-size:10px;color:var(--muted)}.timer-display{font-family:"DM Mono",monospace;font-size:clamp(76px,17vw,142px);font-weight:500;letter-spacing:-7px;line-height:1.25;font-variant-numeric:tabular-nums;text-shadow:0 8px 50px rgba(0,0,0,.2)}.inspection-display{font-family:"DM Mono",monospace;font-size:76px;color:var(--accent2);font-weight:500}.hidden{display:none!important}.timer-state{height:18px;font-size:10px;letter-spacing:3px;color:var(--accent2);font-weight:800;margin:0 0 18px}.two-hand-controls{display:grid;grid-template-columns:1fr 52px 1fr;align-items:stretch;gap:10px;max-width:620px;margin:0 auto}.hand-pad{min-height:105px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:none;user-select:none;-webkit-user-select:none;transition:background .12s,border-color .12s,transform .12s}.hand-pad.pressed{background:linear-gradient(135deg,rgba(167,139,250,.35),rgba(34,211,238,.2));border-color:var(--accent2);transform:scale(.985)}.hand-icon{font-size:23px}.hand-pad strong{font-size:10px;letter-spacing:1.4px}.hand-pad small{font-size:10px;color:var(--muted)}.center-mark{display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--muted);font-size:10px;gap:5px}.center-mark small{font-family:"DM Mono",monospace;font-size:9px}.quick-actions{justify-content:center;gap:10px;margin-top:14px}.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px}.stat-card{padding:15px 17px;display:flex;flex-direction:column;gap:8px}.stat-card span{font-size:10px;color:var(--muted)}.stat-card strong{font-family:"DM Mono",monospace;font-size:22px}.history-card{padding:18px 20px}.history-list{list-style:none;margin:15px 0 0;padding:0;display:grid;gap:8px}.history-list li{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.07);padding:10px 2px;font-family:"DM Mono",monospace;font-size:13px}.history-list .empty-history{color:var(--muted);font-family:Manrope,sans-serif;font-size:12px;justify-content:center}footer{text-align:center;color:rgba(255,255,255,.42);font-size:10px;padding:25px 0 0}footer span{padding:0 6px}
+.modal-backdrop{position:fixed;inset:0;z-index:10;background:rgba(4,6,16,.76);backdrop-filter:blur(10px);display:grid;place-items:center;padding:18px}.modal{width:min(430px,100%);padding:28px;color:var(--text)}.modal-icon{font-size:32px;margin-bottom:12px}.modal h2{font-size:24px;margin:7px 0 8px}.modal p{font-size:12px;line-height:1.6;color:var(--muted)}.modal form{display:grid;gap:9px;margin-top:20px}.modal label,.settings-modal label{font-size:11px;font-weight:800;color:var(--muted);margin-top:8px}.modal input,.settings-modal select,.settings-modal input[type=file]{width:100%;border:1px solid var(--line);background:rgba(0,0,0,.22);border-radius:11px;padding:13px;color:var(--text);outline:none}.modal input:focus,.settings-modal select:focus{border-color:var(--accent)}.primary-button{border:0;border-radius:11px;padding:13px;background:linear-gradient(110deg,var(--accent),var(--accent2));color:#11152a;font-weight:900;font-size:12px}.form-error{color:var(--danger)!important;min-height:14px;margin:0}.modal-note,.settings-note{display:block;color:var(--muted);font-size:10px;margin-top:15px}.settings-modal{display:grid;gap:10px}.settings-modal .section-heading{margin-bottom:6px}.full-width{width:100%;margin-top:6px}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#f5f6ff;color:#15172b;border-radius:12px;padding:11px 16px;font-size:12px;font-weight:800;box-shadow:var(--shadow);transition:.2s;z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.app-shell{width:min(100% - 22px,920px);padding-top:13px}.scramble-card{padding:17px}.scramble-text{min-height:100px}.timer-mode-row{align-items:flex-start;gap:8px;flex-direction:column}.timer-display{letter-spacing:-5px}.hand-pad{min-height:92px}.stats-grid{gap:7px}.stat-card{padding:12px 10px}.stat-card strong{font-size:18px}.history-card{padding:16px}.cube-scene{right:-45px;top:17%;transform:scale(.8)}}
+
+.wallpaper-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.52}
+.wallpaper-video.hidden{display:none}
+.wallpaper-video~.orb,.wallpaper-video~.cube-scene{z-index:1}
+
+</style>
+</head>
+<body>
+  <div class="wallpaper wallpaper-aurora" id="wallpaper">
+    <video id="wallpaperVideo" class="wallpaper-video hidden" autoplay muted loop playsinline></video>
+    <div class="orb orb-one"></div><div class="orb orb-two"></div>
+    <div class="cube-scene" aria-hidden="true"><div class="cube3d">
+      <span class="face front"></span><span class="face back"></span><span class="face right"></span>
+      <span class="face left"></span><span class="face top"></span><span class="face bottom"></span>
+    </div></div>
+  </div>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/"><span class="brand-mark">✦</span><span>Jason <span class="brand-accent">Cube Timer</span></span></a>
+      <div class="top-actions">
+        <span id="connectionBadge" class="status-pill"><i></i> Connecting</span>
+        <button class="icon-button" id="settingsOpen" aria-label="Open settings">⚙</button>
+      </div>
+    </header>
+
+    <section class="trial-strip" id="trialStrip">
+      <span id="trialText">Checking access…</span>
+      <button class="text-button" id="licenseOpen">Enter license</button>
+    </section>
+
+    <section class="scramble-card glass">
+      <div class="section-heading">
+        <div><span class="eyebrow">3×3×3 CUBE</span><h1>Scramble</h1></div>
+        <button class="secondary-button" id="newScramble">↻ New scramble</button>
+      </div>
+      <div id="scrambleText" class="scramble-text" aria-live="polite">Loading scramble…</div>
+      <div class="scramble-meta"><span id="moveCount">— moves</span><span>WCA-style notation</span></div>
+    </section>
+
+    <section class="timer-section">
+      <div class="timer-mode-row">
+        <div class="mode-tabs" role="tablist" aria-label="Timer mode">
+          <button class="mode-tab active" data-mode="timer">Timer</button>
+          <button class="mode-tab" data-mode="inspection">Inspection</button>
+        </div>
+        <span id="timerHint" class="timer-hint">Hold both pads, then release to start</span>
+      </div>
+      <div id="timerDisplay" class="timer-display" aria-live="polite">0.00</div>
+      <div id="inspectionDisplay" class="inspection-display hidden">15</div>
+      <div class="timer-state" id="timerState">READY</div>
+      <div class="two-hand-controls">
+        <button class="hand-pad" id="leftPad"><span class="hand-icon">✋</span><strong>LEFT HAND</strong><small>Touch & hold</small></button>
+        <div class="center-mark"><span>OR</span><small>SPACE</small></div>
+        <button class="hand-pad" id="rightPad"><span class="hand-icon">✋</span><strong>RIGHT HAND</strong><small>Touch & hold</small></button>
+      </div>
+      <div class="quick-actions">
+        <button class="secondary-button" id="inspectionStart">◷ Start inspection</button>
+        <button class="secondary-button" id="resetTimer">Reset</button>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat-card glass"><span>Last time</span><strong id="lastTime">—</strong></article>
+      <article class="stat-card glass"><span>Best time</span><strong id="bestTime">—</strong></article>
+      <article class="stat-card glass"><span>Solves</span><strong id="solveCount">0</strong></article>
+    </section>
+
+    <section class="history-card glass">
+      <div class="section-heading"><div><span class="eyebrow">SESSION</span><h2>Recent solves</h2></div><button class="text-button" id="clearHistory">Clear</button></div>
+      <ol id="historyList" class="history-list"><li class="empty-history">Your solves will appear here.</li></ol>
+    </section>
+
+    <footer>Jason Cube Timer <span>•</span> Practice smart. Solve faster.</footer>
+  </main>
+
+  <div class="modal-backdrop hidden" id="licenseModal" role="dialog" aria-modal="true" aria-labelledby="licenseTitle">
+    <div class="modal glass">
+      <div class="modal-icon">🔐</div><span class="eyebrow">ACCESS REQUIRED</span>
+      <h2 id="licenseTitle">Your free time is over</h2>
+      <p>Enter a Jason Cube Timer license key to continue using the timer.</p>
+      <form id="licenseForm">
+        <label for="licenseKey">License key</label>
+        <input id="licenseKey" autocomplete="off" placeholder="CTP-XXXX-XXXX" required>
+        <p class="form-error" id="licenseError"></p>
+        <button class="primary-button" type="submit" id="activateButton">Activate license</button>
+      </form>
+      <small class="modal-note">A Jason Cube Timer license key is checked securely by the online server.</small>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal glass settings-modal">
+      <div class="section-heading"><div><span class="eyebrow">PERSONALIZE</span><h2 id="settingsTitle">Appearance</h2></div><button class="icon-button" id="settingsClose" aria-label="Close settings">✕</button></div>
+      <label for="themeSelect">Color theme</label>
+      <select id="themeSelect">
+        <option value="aurora">Aurora purple</option><option value="ocean">Ocean blue</option>
+        <option value="sunset">Sunset orange</option><option value="emerald">Emerald green</option>
+        <option value="mono">Midnight monochrome</option>
+      </select>
+      <label for="wallpaperSelect">3D wallpaper</label>
+      <select id="wallpaperSelect">
+        <option value="cube">Animated 3D cube</option><option value="aurora">Aurora glow</option>
+        <option value="stars">Starfield</option><option value="gradient">Soft gradient</option>
+      </select>
+      <label for="wallpaperUpload">Upload your own wallpaper (image or video)</label>
+      <input id="wallpaperUpload" type="file" accept="image/*,video/mp4,video/webm,video/ogg">
+      <small class="settings-note">Images: JPG, PNG, WEBP. Videos: MP4, WEBM or OGG, up to 20 MB.</small>
+      <button class="secondary-button full-width" id="removeWallpaper">Use animated wallpaper again</button>
+      <p class="settings-note">Your appearance settings are saved on this device.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const DEVICE_KEY = "ctp_device_id_v1";
+  const HISTORY_KEY = "ctp_history_v1";
+  const PREF_KEY = "ctp_preferences_v1";
+  const INSPECTION_SECONDS = 15;
+  const MAX_OFFLINE_SECONDS = 30;
+
+  function deviceId() {
+    let id = localStorage.getItem(DEVICE_KEY);
+    if (!id) {
+      id = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}-${Math.random().toString(16).slice(2)}`).replace(/[^a-f0-9-]/gi, "");
+      localStorage.setItem(DEVICE_KEY, id);
+    }
+    return id;
+  }
+
+  const state = {
+    mode: "timer", phase: "ready", startedAt: 0, elapsed: 0,
+    inspectionStartedAt: 0, inspectionPenalty: 0, inspectionResult: "",
+    leftDown: false, rightDown: false, holdTimer: null, holdStarted: 0,
+    interval: null, history: loadHistory(), lastServerSeen: Date.now(),
+    access: null, locked: false, keyDown: false
+  };
+
+  function loadHistory() {
+    try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]").slice(0, 100); }
+    catch { return []; }
+  }
+  function saveHistory() { localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history)); }
+  function savePrefs(p) { localStorage.setItem(PREF_KEY, JSON.stringify(p)); }
+  let wallpaperVideoUrl = null;
+  function openWallpaperDb() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open("jason-cube-timer-media", 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("wallpapers");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+  async function storeVideoWallpaper(blob) {
+    const db = await openWallpaperDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("wallpapers", "readwrite");
+      tx.objectStore("wallpapers").put(blob, "custom-video");
+      tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  }
+  async function readVideoWallpaper() {
+    const db = await openWallpaperDb();
+    const blob = await new Promise((resolve, reject) => {
+      const tx = db.transaction("wallpapers", "readonly");
+      const request = tx.objectStore("wallpapers").get("custom-video");
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return blob;
+  }
+  async function deleteVideoWallpaper() {
+    try {
+      const db = await openWallpaperDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction("wallpapers", "readwrite");
+        tx.objectStore("wallpapers").delete("custom-video");
+        tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    } catch (_) {}
+  }
+  function getPrefs() {
+    try { return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); } catch { return {}; }
+  }
+  function toast(message) {
+    const el = $("toast"); el.textContent = message; el.classList.add("show");
+    setTimeout(() => el.classList.remove("show"), 2200);
+  }
+  function fmt(seconds) {
+    if (!Number.isFinite(seconds)) return "0.00";
+    if (seconds >= 60) {
+      const mins = Math.floor(seconds / 60);
+      return `${mins}:${(seconds % 60).toFixed(2).padStart(5, "0")}`;
+    }
+    return seconds.toFixed(2);
+  }
+  function setPhase(phase, text) {
+    state.phase = phase;
+    $("timerState").textContent = text || phase.toUpperCase();
+  }
+  function setTimerMode(mode) {
+    state.mode = mode;
+    document.querySelectorAll(".mode-tab").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+    $("timerHint").textContent = mode === "inspection"
+      ? "Start inspection, then hold both pads to begin"
+      : "Hold both pads, then release to start";
+    $("inspectionStart").classList.toggle("hidden", mode !== "inspection");
+    if (state.phase === "inspection") stopInspection();
+  }
+  function makeScramble(length = 20) {
+    const faces = ["R","L","U","D","F","B"];
+    const suffixes = ["", "'", "2"];
+    const result = [];
+    let previousFace = "";
+    while (result.length < length) {
+      const face = faces[Math.floor(Math.random() * faces.length)];
+      if (face === previousFace) continue;
+      result.push(face + suffixes[Math.floor(Math.random() * suffixes.length)]);
+      previousFace = face;
+    }
+    return result;
+  }
+  function newScramble() {
+    const moves = makeScramble();
+    $("scrambleText").textContent = moves.join(" ");
+    $("moveCount").textContent = `${moves.length} moves`;
+  }
+  function updateTimer() {
+    if (state.phase === "running") {
+      state.elapsed = (performance.now() - state.startedAt) / 1000;
+      $("timerDisplay").textContent = fmt(state.elapsed);
+    }
+    if (state.phase === "inspection") {
+      const elapsed = (performance.now() - state.inspectionStartedAt) / 1000;
+      const remaining = INSPECTION_SECONDS - elapsed;
+      $("inspectionDisplay").textContent = String(Math.max(0, Math.ceil(remaining)));
+      if (remaining <= 0 && remaining > -2) {
+        $("inspectionDisplay").style.color = "var(--danger)";
+        state.inspectionPenalty = 2;
+        $("timerState").textContent = "+2 PENALTY";
+      } else if (remaining <= -2) {
+        stopInspection();
+        state.inspectionResult = "DNF";
+        setPhase("ready", "DNF — INSPECTION TIME EXCEEDED");
+        $("inspectionDisplay").textContent = "DNF";
+      }
+    }
+  }
+  function startInspection() {
+    if (state.locked || state.phase === "running") return;
+    state.inspectionPenalty = 0; state.inspectionResult = "";
+    state.inspectionStartedAt = performance.now();
+    $("timerDisplay").classList.add("hidden");
+    $("inspectionDisplay").classList.remove("hidden");
+    $("inspectionDisplay").style.color = "var(--accent2)";
+    setPhase("inspection", "INSPECTION");
+    updateTimer();
+  }
+  function stopInspection() {
+    if (state.phase !== "inspection") return;
+    state.phase = "ready";
+    $("inspectionDisplay").classList.add("hidden");
+    $("timerDisplay").classList.remove("hidden");
+    $("timerDisplay").textContent = "0.00";
+    $("timerState").textContent = "READY";
+  }
+  function startTimer() {
+    if (state.locked || state.phase === "running") return;
+    if (state.phase === "inspection") {
+      const inspectionElapsed = (performance.now() - state.inspectionStartedAt) / 1000;
+      if (inspectionElapsed > INSPECTION_SECONDS + 2) {
+        state.inspectionResult = "DNF"; stopInspection(); setPhase("ready", "DNF"); return;
+      }
+      state.inspectionPenalty = inspectionElapsed > INSPECTION_SECONDS ? 2 : 0;
+      $("inspectionDisplay").classList.add("hidden");
+      $("timerDisplay").classList.remove("hidden");
+    }
+    state.startedAt = performance.now();
+    state.elapsed = 0;
+    setPhase("running", "RUNNING");
+    $("timerDisplay").textContent = "0.00";
+    $("leftPad").classList.remove("pressed"); $("rightPad").classList.remove("pressed");
+    clearInterval(state.interval);
+    state.interval = setInterval(updateTimer, 20);
+  }
+  function stopTimer() {
+    if (state.phase !== "running") return;
+    state.elapsed = (performance.now() - state.startedAt) / 1000;
+    clearInterval(state.interval);
+    const finalTime = state.elapsed + state.inspectionPenalty;
+    const result = { time: finalTime, raw: state.elapsed, penalty: state.inspectionPenalty, at: Date.now(), scramble: $("scrambleText").textContent };
+    state.history.unshift(result); state.history = state.history.slice(0, 100);
+    saveHistory(); renderHistory(); setPhase("ready", state.inspectionPenalty ? "SOLVED · +2" : "SOLVED");
+    $("timerDisplay").textContent = fmt(finalTime);
+    newScramble();
+  }
+  function resetTimer() {
+    clearInterval(state.interval); clearTimeout(state.holdTimer);
+    state.leftDown = state.rightDown = false; state.inspectionPenalty = 0; state.inspectionResult = "";
+    $("leftPad").classList.remove("pressed"); $("rightPad").classList.remove("pressed");
+    $("inspectionDisplay").classList.add("hidden"); $("timerDisplay").classList.remove("hidden");
+    $("timerDisplay").textContent = "0.00"; setPhase("ready", "READY");
+  }
+  function beginTwoHandHold() {
+    if (state.locked || state.phase === "running") return;
+    if (state.mode === "inspection" && state.phase !== "inspection") return;
+    if (!state.leftDown || !state.rightDown) return;
+    state.holdStarted = performance.now();
+    $("leftPad").classList.add("pressed"); $("rightPad").classList.add("pressed");
+    $("timerState").textContent = "HOLD…";
+    clearTimeout(state.holdTimer);
+    state.holdTimer = setTimeout(() => {
+      if (state.leftDown && state.rightDown && state.phase !== "running") {
+        state.holdReady = true; $("timerState").textContent = "RELEASE TO START";
+      }
+    }, 500);
+  }
+  function padDown(side) {
+    if (state.locked) return;
+    if (state.phase === "running") { stopTimer(); return; }
+    if (side === "left") state.leftDown = true; else state.rightDown = true;
+    beginTwoHandHold();
+  }
+  function padUp(side) {
+    if (side === "left") state.leftDown = false; else state.rightDown = false;
+    const ready = state.holdReady;
+    $("leftPad").classList.remove("pressed"); $("rightPad").classList.remove("pressed");
+    if (state.leftDown || state.rightDown) return;
+    clearTimeout(state.holdTimer);
+    if (ready && state.phase !== "running") startTimer();
+    state.holdReady = false;
+  }
+
+  function renderHistory() {
+    const list = $("historyList"); list.innerHTML = "";
+    if (!state.history.length) {
+      const li = document.createElement("li"); li.className = "empty-history"; li.textContent = "Your solves will appear here."; list.appendChild(li);
+    } else {
+      state.history.slice(0, 8).forEach((item, index) => {
+        const li = document.createElement("li");
+        const left = document.createElement("span"); left.textContent = `#${state.history.length - index}`;
+        const right = document.createElement("strong");
+        right.textContent = `${fmt(item.time)}${item.penalty ? " +" : ""}`;
+        li.append(left, right); list.appendChild(li);
+      });
+    }
+    $("solveCount").textContent = String(state.history.length);
+    $("lastTime").textContent = state.history.length ? fmt(state.history[0].time) : "—";
+    const best = state.history.filter(x => Number.isFinite(x.time)).reduce((min, x) => Math.min(min, x.time), Infinity);
+    $("bestTime").textContent = Number.isFinite(best) ? fmt(best) : "—";
+  }
+
+  async function api(path, options = {}) {
+    const response = await fetch(path, {
+      ...options,
+      headers: { "content-type": "application/json", "x-device-id": deviceId(), ...(options.headers || {}) },
+      cache: "no-store"
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `Server error (${response.status})`);
+    return data;
+  }
+  function showLicenseModal(show) { $("licenseModal").classList.toggle("hidden", !show); }
+  function lockApp(message) {
+    state.locked = true; clearInterval(state.interval); clearTimeout(state.holdTimer);
+    setPhase("locked", "LICENSE REQUIRED"); $("trialText").textContent = message || "Free trial ended — license required";
+    $("connectionBadge").classList.remove("offline"); $("connectionBadge").innerHTML = "<i></i> Online";
+    showLicenseModal(true);
+  }
+  async function checkAccess() {
+    try {
+      const data = await api("/api/access");
+      state.lastServerSeen = Date.now(); state.access = data;
+      $("connectionBadge").classList.remove("offline"); $("connectionBadge").innerHTML = "<i></i> Online";
+      if (!data.allowed) { lockApp("Free 5-minute trial ended"); return; }
+      state.locked = false; showLicenseModal(false);
+      if (data.mode === "trial") {
+        $("trialStrip").classList.remove("hidden");
+        $("trialText").textContent = `Free trial · ${Math.ceil(data.remainingSeconds / 60)} min remaining`;
+        const remaining = data.remainingSeconds;
+        if (remaining <= 10) $("trialText").textContent = `Free trial · ${remaining} seconds remaining`;
+      } else {
+        $("trialText").textContent = `Licensed access · ${data.label || "Active"}`;
+      }
+    } catch (error) {
+      $("connectionBadge").classList.add("offline"); $("connectionBadge").innerHTML = "<i></i> Offline";
+      if (Date.now() - state.lastServerSeen > MAX_OFFLINE_SECONDS * 1000) {
+        state.locked = true; clearInterval(state.interval);
+        $("trialText").textContent = "Internet/server connection required";
+        $("timerState").textContent = "OFFLINE — RECONNECT TO CONTINUE";
+      }
+    }
+  }
+
+  $("licenseForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = $("activateButton"); const error = $("licenseError");
+    button.disabled = true; button.textContent = "Checking…"; error.textContent = "";
+    try {
+      const data = await api("/api/activate", { method: "POST", body: JSON.stringify({ licenseKey: $("licenseKey").value }) });
+      state.access = data; state.locked = false; showLicenseModal(false);
+      $("licenseKey").value = ""; toast("License activated successfully!");
+      await checkAccess();
+    } catch (e) { error.textContent = e.message; }
+    finally { button.disabled = false; button.textContent = "Activate license"; }
+  });
+
+  function applyTheme(theme) {
+    const root = document.documentElement;
+    const themes = {
+      aurora: ["#a78bfa","#67e8f9"], ocean: ["#60a5fa","#5eead4"],
+      sunset: ["#fb923c","#f0abfc"], emerald: ["#34d399","#67e8f9"],
+      mono: ["#d1d5db","#9ca3af"]
+    };
+    const pair = themes[theme] || themes.aurora;
+    root.style.setProperty("--accent", pair[0]); root.style.setProperty("--accent2", pair[1]);
+    document.querySelector(".wallpaper").className = `wallpaper wallpaper-${theme === "aurora" ? "aurora" : theme}`;
+  }
+  function applyWallpaper(wallpaper) {
+    const el = $("wallpaper");
+    el.classList.remove("wallpaper-stars","wallpaper-gradient","wallpaper-custom");
+    if (wallpaper === "stars" || wallpaper === "gradient") el.classList.add(`wallpaper-${wallpaper}`);
+    else if (wallpaper === "cube") el.classList.add("wallpaper-aurora");
+  }
+  function loadPreferences() {
+    const p = getPrefs();
+    if (p.theme) { $("themeSelect").value = p.theme; applyTheme(p.theme); }
+    if (p.wallpaper) { $("wallpaperSelect").value = p.wallpaper; applyWallpaper(p.wallpaper); }
+    if (p.customImage || p.customVideo) applyCustomWallpaper(p);
+  }
+
+  $("newScramble").addEventListener("click", newScramble);
+  $("resetTimer").addEventListener("click", resetTimer);
+  $("inspectionStart").addEventListener("click", startInspection);
+  $("clearHistory").addEventListener("click", () => { state.history = []; saveHistory(); renderHistory(); toast("Session history cleared"); });
+  document.querySelectorAll(".mode-tab").forEach(b => b.addEventListener("click", () => setTimerMode(b.dataset.mode)));
+  $("leftPad").addEventListener("pointerdown", e => { e.preventDefault(); $("leftPad").setPointerCapture?.(e.pointerId); padDown("left"); });
+  $("rightPad").addEventListener("pointerdown", e => { e.preventDefault(); $("rightPad").setPointerCapture?.(e.pointerId); padDown("right"); });
+  ["leftPad","rightPad"].forEach((id, i) => {
+    const side = i === 0 ? "left" : "right";
+    $(id).addEventListener("pointerup", () => padUp(side));
+    $(id).addEventListener("pointercancel", () => padUp(side));
+    $(id).addEventListener("lostpointercapture", () => padUp(side));
+  });
+  document.addEventListener("keydown", e => {
+    if (e.code !== "Space" || e.repeat || e.target.matches("input,select,textarea,button")) return;
+    e.preventDefault(); if (state.keyDown) return; state.keyDown = true;
+    if (state.phase === "running") stopTimer();
+    else { state.leftDown = state.rightDown = true; beginTwoHandHold(); }
+  });
+  document.addEventListener("keyup", e => {
+    if (e.code !== "Space") return;
+    state.keyDown = false;
+    const ready = state.holdReady; state.leftDown = state.rightDown = false;
+    if (ready && state.phase !== "running") startTimer();
+    state.holdReady = false; $("leftPad").classList.remove("pressed"); $("rightPad").classList.remove("pressed");
+  });
+  $("licenseOpen").addEventListener("click", () => showLicenseModal(true));
+  $("settingsOpen").addEventListener("click", () => $("settingsModal").classList.remove("hidden"));
+  $("settingsClose").addEventListener("click", () => $("settingsModal").classList.add("hidden"));
+  $("themeSelect").addEventListener("change", e => { applyTheme(e.target.value); savePrefs({ ...getPrefs(), theme: e.target.value }); });
+  $("wallpaperSelect").addEventListener("change", e => {
+    applyWallpaper(e.target.value);
+    clearCustomWallpaper();
+    savePrefs({ ...getPrefs(), wallpaper: e.target.value, customImage: null, customVideo: null });
+  });
+  function clearCustomWallpaper() {
+    const video = $("wallpaperVideo");
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    video.classList.add("hidden");
+    $("wallpaper").style.backgroundImage = "";
+    $("wallpaper").classList.remove("wallpaper-custom");
+  }
+  async function applyCustomWallpaper(prefs) {
+    if (prefs.customVideo) {
+      clearCustomWallpaper();
+      try {
+        const blob = await readVideoWallpaper();
+        if (!blob) { toast("Saved video wallpaper is unavailable; please upload it again"); return; }
+        if (wallpaperVideoUrl) URL.revokeObjectURL(wallpaperVideoUrl);
+        wallpaperVideoUrl = URL.createObjectURL(blob);
+        const video = $("wallpaperVideo");
+        video.src = wallpaperVideoUrl;
+        video.classList.remove("hidden");
+        video.play().catch(() => {});
+      } catch (_) { toast("Could not load saved video wallpaper"); }
+    } else if (prefs.customImage) {
+      clearCustomWallpaper();
+      $("wallpaper").classList.add("wallpaper-custom");
+      $("wallpaper").style.backgroundImage = `url("${prefs.customImage}")`;
+    }
+  }
+  $("wallpaperUpload").addEventListener("change", async e => {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    const isImage = file.type.startsWith("image/");
+    const isVideo = ["video/mp4", "video/webm", "video/ogg"].includes(file.type);
+    if (!isImage && !isVideo) { toast("Choose an image or MP4, WEBM, or OGG video"); e.target.value = ""; return; }
+    const maxBytes = isVideo ? 20 * 1024 * 1024 : 3 * 1024 * 1024;
+    if (file.size > maxBytes) { toast(isVideo ? "Choose a video under 20 MB" : "Choose an image under 3 MB"); e.target.value = ""; return; }
+    clearCustomWallpaper();
+    if (isVideo) {
+      try {
+        await storeVideoWallpaper(file);
+        if (wallpaperVideoUrl) URL.revokeObjectURL(wallpaperVideoUrl);
+        wallpaperVideoUrl = URL.createObjectURL(file);
+        $("wallpaperVideo").src = wallpaperVideoUrl;
+        $("wallpaperVideo").classList.remove("hidden");
+        $("wallpaperVideo").play().catch(() => {});
+        savePrefs({ ...getPrefs(), customImage: null, customVideo: true });
+        toast("Video wallpaper updated");
+      } catch (_) { toast("Could not save this video on your device"); }
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const data = String(reader.result);
+      $("wallpaper").classList.add("wallpaper-custom");
+      $("wallpaper").style.backgroundImage = `url("${data}")`;
+      savePrefs({ ...getPrefs(), customImage: data, customVideo: null });
+      deleteVideoWallpaper();
+      toast("Image wallpaper updated");
+    };
+    reader.readAsDataURL(file);
+  });
+  $("removeWallpaper").addEventListener("click", () => {
+    clearCustomWallpaper(); if (wallpaperVideoUrl) URL.revokeObjectURL(wallpaperVideoUrl); wallpaperVideoUrl = null;
+    deleteVideoWallpaper(); $("wallpaperSelect").value = "cube"; applyWallpaper("cube");
+    savePrefs({ ...getPrefs(), wallpaper: "cube", customImage: null, customVideo: null });
+    toast("Animated wallpaper restored");
+  });
+
+  newScramble(); renderHistory(); loadPreferences();
+  checkAccess();
+  setInterval(checkAccess, 15000);
+  setInterval(() => {
+    if (state.access && state.access.mode === "trial" && state.access.allowed && !state.locked) {
+      const elapsedSinceCheck = Math.floor((Date.now() - state.lastServerSeen) / 1000);
+      const remaining = Math.max(0, state.access.remainingSeconds - elapsedSinceCheck);
+      $("trialText").textContent = `Free trial · ${remaining} seconds remaining`;
+      if (remaining <= 0) checkAccess();
+    }
+  }, 1000);
+  window.addEventListener("online", checkAccess);
+  window.addEventListener("offline", () => {
+    $("connectionBadge").classList.add("offline"); $("connectionBadge").innerHTML = "<i></i> Offline";
+  });
+})();
+</script>
+</body>
+</html>
